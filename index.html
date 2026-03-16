@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>№4 практикалық жұмыс — Қатты заттардың ерігіштігіне температураның әсері</title>
+  <style>
+    :root {
+      --bg:#eef4ff;
+      --card:#ffffff;
+      --ink:#1f3352;
+      --muted:#5e7091;
+      --line:#d8e3f3;
+      --brand:#2563eb;
+      --brand2:#7c3aed;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --warn:#f59e0b;
+      --soft:#f7faff;
+      --shadow:0 14px 32px rgba(24,42,74,.10);
+      --radius:22px;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#edf4ff 0%, #f9fbff 100%);
+    }
+    .wrap { width:min(1200px,94%); margin:0 auto; padding:20px 0 40px; }
+    .hero {
+      background:linear-gradient(135deg,#dbeafe,#f3e8ff);
+      border:1px solid var(--line);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:24px;
+      margin-bottom:18px;
+    }
+    h1,h2,h3,h4,p { margin-top:0; }
+    .sub { color:var(--muted); }
+    .nav { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    .nav button, .btn {
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+      border-radius:14px;
+      padding:12px 16px;
+      background:#173a76;
+      color:white;
+      box-shadow:var(--shadow);
+    }
+    .nav button.active { background:linear-gradient(90deg,var(--brand),var(--brand2)); }
+    .page { display:none; }
+    .page.active { display:block; }
+    .grid-2 { display:grid; grid-template-columns:1.2fr .8fr; gap:18px; }
+    .grid-2-eq { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .card {
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .pill {
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#eaf1ff;
+      color:#274783;
+      font-size:13px;
+      font-weight:700;
+      margin:4px 6px 4px 0;
+    }
+    .carousel-stage {
+      background:#0f172a;
+      border-radius:18px;
+      padding:12px;
+      min-height:340px;
+    }
+    .carousel-stage img {
+      width:100%;
+      height:auto;
+      border-radius:10px;
+      display:block;
+      background:white;
+    }
+    .controls {
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+      margin:12px 0;
+    }
+    .controls button {
+      border:none;
+      padding:10px 14px;
+      border-radius:12px;
+      background:#1d4ed8;
+      color:#fff;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .thumb-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+      gap:10px;
+      max-height:310px;
+      overflow:auto;
+      padding-right:4px;
+    }
+    .thumb {
+      width:100%;
+      border:2px solid #d6e2f5;
+      border-radius:12px;
+      cursor:pointer;
+      background:#fff;
+      display:block;
+    }
+    .thumb.active {
+      border-color:#2563eb;
+      box-shadow:0 0 0 3px rgba(37,99,235,.16);
+    }
+    .info-item, .step-card, .problem, .test-q {
+      background:var(--soft);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+      margin-bottom:12px;
+    }
+    .lab-top {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+    .slider-row {
+      display:grid;
+      grid-template-columns:150px 1fr 80px;
+      gap:12px;
+      align-items:center;
+      margin-bottom:12px;
+    }
+    input[type=range] { width:100%; }
+    .beaker {
+      position:relative;
+      width:220px;
+      height:280px;
+      margin:0 auto;
+      border:6px solid #1e3a8a;
+      border-top:none;
+      border-radius:0 0 28px 28px;
+      background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+      overflow:hidden;
+    }
+    .water {
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height:55%;
+      background:linear-gradient(180deg,#9ad1ff,#5ba8ff);
+      transition:.4s ease;
+    }
+    .crystals {
+      position:absolute;
+      left:14px; right:14px; bottom:8px;
+      height:0%;
+      background:
+        radial-gradient(circle at 10% 70%, #93c5fd 0 8px, transparent 9px),
+        radial-gradient(circle at 30% 85%, #60a5fa 0 9px, transparent 10px),
+        radial-gradient(circle at 50% 60%, #2563eb 0 7px, transparent 8px),
+        radial-gradient(circle at 70% 80%, #1d4ed8 0 8px, transparent 9px),
+        radial-gradient(circle at 90% 70%, #93c5fd 0 7px, transparent 8px);
+      transition:.4s ease;
+    }
+    .steam {
+      position:absolute;
+      top:12px; left:50%;
+      transform:translateX(-50%);
+      font-size:28px;
+      opacity:0;
+      transition:.3s ease;
+    }
+    .lab-readout {
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+      margin-top:12px;
+    }
+    .read-card {
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+    }
+    .big {
+      font-size:28px;
+      font-weight:800;
+      color:#12376a;
+    }
+    .btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn-secondary { background:#475569; }
+    .btn-good { background:#16a34a; }
+    .btn-warn { background:#f59e0b; color:#3a2500; }
+    .drop-zone {
+      min-height:56px;
+      border:2px dashed #9fb6da;
+      border-radius:16px;
+      padding:10px;
+      background:#fff;
+      margin-top:10px;
+    }
+    .drag-item {
+      padding:10px 12px;
+      background:#e9efff;
+      border:1px solid #bdd0f0;
+      border-radius:14px;
+      cursor:grab;
+      margin-bottom:10px;
+    }
+    .option {
+      display:block;
+      padding:11px 12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      margin:9px 0;
+      background:white;
+      cursor:pointer;
+    }
+    .summary {
+      margin-top:14px;
+      background:#f8fbff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+    }
+    .progress {
+      width:100%;
+      height:12px;
+      background:#e8eef9;
+      border:1px solid var(--line);
+      border-radius:999px;
+      overflow:hidden;
+      margin-bottom:16px;
+    }
+    .bar {
+      width:0%;
+      height:100%;
+      background:linear-gradient(90deg,var(--brand),var(--brand2));
+      transition:.25s ease;
+    }
+    .tag-ok { color:var(--good); font-weight:700; }
+    .tag-bad { color:var(--bad); font-weight:700; }
+    @media(max-width:950px) {
+      .grid-2, .grid-2-eq, .lab-top { grid-template-columns:1fr; }
+      .slider-row { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>№4 практикалық жұмыс</h1>
+      <h2>Қатты заттардың ерігіштігіне температураның әсері</h2>
+      <p class="sub">Интерактивті сайт: теориялық бөлім, презентация каруселі, виртуалды зертхана, есептер, drag & drop сәйкестендіру және күрделі тест.</p>
+      <div class="nav">
+        <button class="tab-btn active" onclick="showPage('page1', this)">1-бет: Теория және виртуалды зертхана</button>
+        <button class="tab-btn" onclick="showPage('page2', this)">2-бет: Есептер</button>
+        <button class="tab-btn" onclick="showPage('page3', this)">3-бет: Сәйкестендіру</button>
+        <button class="tab-btn" onclick="showPage('page4', this)">4-бет: Күрделі тест</button>
+      </div>
+    </section>
+
+    <section id="page1" class="page active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Презентация каруселі</h2>
+          <p class="sub">Жіберілген презентация слайдтары сурет түрінде көрсетіледі.</p>
+          <div class="carousel-stage">
+            <img id="mainSlide" src="slides/slide-1.png" alt="Слайд">
+          </div>
+          <div class="controls">
+            <button onclick="prevSlide()">← Алдыңғы</button>
+            <strong id="slideTitle" style="color:#173a76;">Слайд 1 / 7</strong>
+            <button onclick="nextSlide()">Келесі →</button>
+          </div>
+          <div class="thumb-grid" id="thumbGrid">
+            <img src="slides/slide-1.png" class="thumb" onclick="showSlide(0)" alt="Слайд 1">
+<img src="slides/slide-2.png" class="thumb" onclick="showSlide(1)" alt="Слайд 2">
+<img src="slides/slide-3.png" class="thumb" onclick="showSlide(2)" alt="Слайд 3">
+<img src="slides/slide-4.png" class="thumb" onclick="showSlide(3)" alt="Слайд 4">
+<img src="slides/slide-5.png" class="thumb" onclick="showSlide(4)" alt="Слайд 5">
+<img src="slides/slide-6.png" class="thumb" onclick="showSlide(5)" alt="Слайд 6">
+<img src="slides/slide-7.png" class="thumb" onclick="showSlide(6)" alt="Слайд 7">
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Теориялық бөлім</h2>
+          <div class="info-item">
+            <h3>Негізгі идея</h3>
+            <p>Қатты заттардың көпшілігі үшін температура артқан сайын ерігіштік өседі. Себебі бөлшектердің қозғалысы күшейіп, кристалл торы жылдамырақ бұзылады.</p>
+          </div>
+          <div class="info-item">
+            <h3>Практикалық жұмыстың мақсаты</h3>
+            <p>Температура өзгерген кезде қатты заттың суда еру мөлшерін бақылау, ерігіштік пен еру жылдамдығын салыстыру және кристалдануды түсіндіру.</p>
+          </div>
+          <div class="info-item">
+            <h3>Негізгі ұғымдар</h3>
+            <span class="pill">Ерігіштік</span>
+            <span class="pill">Қаныққан ерітінді</span>
+            <span class="pill">Қанықпаған ерітінді</span>
+            <span class="pill">Кристалдану</span>
+            <span class="pill">Температура әсері</span>
+            <p>Ерігіштік — 100 г суда белгілі температурада еритін заттың ең көп мөлшері. Температура төмендегенде артық еріген зат қайта кристалдануы мүмкін.</p>
+          </div>
+          <div class="info-item">
+            <h3>Бақылау нені көрсетеді?</h3>
+            <p>Егер ерітіндіні қыздырғанда қатты зат көбірек ерісе, ал салқындатқанда кристалл бөлінсе, онда температура ерігіштікке елеулі әсер етеді деген қорытынды жасалады.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>Виртуалды зертхана</h2>
+        <p class="sub">Температураны өзгертіп, тұз массасын қосып, неше грамм зат еритінін және артық бөлігі кристалл болып қалатынын бақылаңыз.</p>
+        <div class="lab-top">
+          <div>
+            <div class="step-card">
+              <div class="slider-row">
+                <label><strong>Тұз түрі</strong></label>
+                <select id="saltSelect" onchange="updateLab()" style="padding:10px;border-radius:12px;border:1px solid #bfd0ec;">
+                  <option value="KNO3">KNO₃ (калий нитраты)</option>
+                  <option value="NaCl">NaCl (ас тұзы)</option>
+                  <option value="CuSO4">CuSO₄·5H₂O (мыс сульфаты)</option>
+                </select>
+                <span></span>
+              </div>
+              <div class="slider-row">
+                <label><strong>Температура</strong></label>
+                <input type="range" id="tempRange" min="10" max="90" step="5" value="25" oninput="updateLab()">
+                <span id="tempLabel">25°C</span>
+              </div>
+              <div class="slider-row">
+                <label><strong>Су мөлшері</strong></label>
+                <input type="range" id="waterRange" min="50" max="200" step="10" value="100" oninput="updateLab()">
+                <span id="waterLabel">100 г</span>
+              </div>
+              <div class="slider-row">
+                <label><strong>Қосылған тұз</strong></label>
+                <input type="range" id="soluteRange" min="5" max="180" step="5" value="40" oninput="updateLab()">
+                <span id="soluteLabel">40 г</span>
+              </div>
+              <div class="btn-row">
+                <button class="btn" onclick="presetHot()">Қыздыру</button>
+                <button class="btn btn-secondary" onclick="presetCool()">Салқындату</button>
+                <button class="btn btn-good" onclick="presetDissolve()">Толық ерітуге жақын</button>
+                <button class="btn btn-warn" onclick="resetLab()">Қайта бастау</button>
+              </div>
+            </div>
+
+            <div class="lab-readout">
+              <div class="read-card">
+                <div class="sub">Осы температурадағы ерігіштік</div>
+                <div class="big" id="solubilityNow">0 г</div>
+                <div class="sub">берілген су мөлшеріне есептелген</div>
+              </div>
+              <div class="read-card">
+                <div class="sub">Нәтиже</div>
+                <div class="big" id="dissolvedNow">0 г</div>
+                <div class="sub" id="labState">Ерітінді күйі көрсетіледі</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="beaker">
+              <div class="steam" id="steam">♨️</div>
+              <div class="water" id="water"></div>
+              <div class="crystals" id="crystals"></div>
+            </div>
+            <div class="summary" id="labSummary">
+              Бастау үшін мәндерді өзгертіңіз.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page2" class="page">
+      <div class="card">
+        <h2>Пайыздық және молярлық концентрация бойынша есептер</h2>
+        <p class="sub">Барлығы 8 есеп. Жауапты енгізіп, тексеріңіз.</p>
+        <div id="problemsContainer"></div>
+        <div class="summary" id="problemsSummary">Есептерді орындауды бастаңыз.</div>
+      </div>
+    </section>
+
+    <section id="page3" class="page">
+      <div class="grid-2-eq">
+        <div class="card">
+          <h2>Сәйкестендіру тапсырмасы</h2>
+          <p class="sub">Төмендегі карточкаларды тиісті ұяшықтарға сүйреп апарыңыз.</p>
+          <div id="dragBank"></div>
+        </div>
+        <div class="card">
+          <h2>Ұяшықтар</h2>
+          <div id="dropAreas"></div>
+          <div class="btn-row">
+            <button class="btn" onclick="checkMatch()">Тексеру</button>
+            <button class="btn btn-secondary" onclick="resetMatch()">Қайта бастау</button>
+          </div>
+          <div class="summary" id="matchSummary">Барлық терминдерді сәйкестендіріңіз.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page4" class="page">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;">
+          <div>
+            <h2>Күрделі тест</h2>
+            <p class="sub">10 сұрақ. Қиындығы жоғарырақ.</p>
+          </div>
+          <div>
+            <button class="btn" onclick="gradeTest()">Нәтижені шығару</button>
+            <button class="btn btn-secondary" onclick="renderTest()">Қайта бастау</button>
+          </div>
+        </div>
+        <div class="progress"><div class="bar" id="testBar"></div></div>
+        <div id="testContainer"></div>
+        <div class="summary" id="testSummary">Жауаптарды таңдаңыз.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function showPage(id, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    // Carousel
+    const slides = [
+      'slides/slide-1.png',
+      'slides/slide-2.png',
+      'slides/slide-3.png',
+      'slides/slide-4.png',
+      'slides/slide-5.png',
+      'slides/slide-6.png',
+      'slides/slide-7.png'
+    ];
+    let currentSlide = 0;
+    function showSlide(index) {
+      if (index < 0) index = slides.length - 1;
+      if (index >= slides.length) index = 0;
+      currentSlide = index;
+      document.getElementById('mainSlide').src = slides[index];
+      document.getElementById('slideTitle').textContent = `Слайд ${index + 1} / ${slides.length}`;
+      document.querySelectorAll('.thumb').forEach((img, i) => img.classList.toggle('active', i === index));
+    }
+    function prevSlide() { showSlide(currentSlide - 1); }
+    function nextSlide() { showSlide(currentSlide + 1); }
+
+    // Virtual lab
+    const saltData = {
+      KNO3: {
+        label: 'KNO₃',
+        // g per 100 g water
+        points: {10:20, 20:32, 30:46, 40:64, 50:86, 60:110, 70:138, 80:169, 90:202}
+      },
+      NaCl: {
+        label: 'NaCl',
+        points: {10:35.7, 20:35.9, 30:36.2, 40:36.6, 50:37.0, 60:37.3, 70:37.8, 80:38.4, 90:39.0}
+      },
+      CuSO4: {
+        label: 'CuSO₄·5H₂O',
+        points: {10:17, 20:21, 30:27, 40:32, 50:40, 60:50, 70:63, 80:78, 90:95}
+      }
+    };
+
+    function interpolate(points, t) {
+      const keys = Object.keys(points).map(Number).sort((a,b)=>a-b);
+      if (t <= keys[0]) return points[keys[0]];
+      if (t >= keys[keys.length-1]) return points[keys[keys.length-1]];
+      for (let i=0; i<keys.length-1; i++) {
+        const a = keys[i], b = keys[i+1];
+        if (t >= a && t <= b) {
+          const y1 = points[a], y2 = points[b];
+          return y1 + (y2-y1) * (t-a)/(b-a);
+        }
+      }
+      return points[20];
+    }
+
+    function updateLab() {
+      const salt = document.getElementById('saltSelect').value;
+      const temp = Number(document.getElementById('tempRange').value);
+      const water = Number(document.getElementById('waterRange').value);
+      const solute = Number(document.getElementById('soluteRange').value);
+
+      document.getElementById('tempLabel').textContent = temp + '°C';
+      document.getElementById('waterLabel').textContent = water + ' г';
+      document.getElementById('soluteLabel').textContent = solute + ' г';
+
+      const baseSol = interpolate(saltData[salt].points, temp); // per 100g water
+      const maxDissolve = baseSol * water / 100;
+      const dissolved = Math.min(solute, maxDissolve);
+      const undissolved = Math.max(0, solute - maxDissolve);
+
+      document.getElementById('solubilityNow').textContent = maxDissolve.toFixed(1) + ' г';
+      document.getElementById('dissolvedNow').textContent = dissolved.toFixed(1) + ' г';
+
+      const waterEl = document.getElementById('water');
+      const crystalEl = document.getElementById('crystals');
+      const steamEl = document.getElementById('steam');
+
+      waterEl.style.height = Math.min(75, 25 + water / 4) + '%';
+      crystalEl.style.height = Math.min(35, undissolved / 4) + '%';
+      steamEl.style.opacity = temp >= 60 ? 1 : 0;
+
+      let state = '';
+      if (undissolved <= 0.01) state = 'Барлық зат еріді. Ерітінді қанықпаған не шекаралық күйде.';
+      else if (undissolved < 10) state = 'Еру шегіне жақын. Аз ғана қатты фаза қалды.';
+      else state = 'Артық қатты зат қалды. Ерітінді қаныққан, түбінде кристалл бар.';
+
+      document.getElementById('labState').textContent = state;
+      document.getElementById('labSummary').innerHTML = `
+        <strong>Бақылау:</strong> ${saltData[salt].label} үшін ${temp}°C-та, ${water} г суда ең көбі <strong>${maxDissolve.toFixed(1)} г</strong> ериді.<br>
+        Қосылған зат: <strong>${solute} г</strong>.<br>
+        Ерігені: <strong>${dissolved.toFixed(1)} г</strong>.<br>
+        Ерімей қалғаны: <strong>${undissolved.toFixed(1)} г</strong>.
+      `;
+    }
+    function presetHot() {
+      document.getElementById('tempRange').value = 80;
+      updateLab();
+    }
+    function presetCool() {
+      document.getElementById('tempRange').value = 20;
+      updateLab();
+    }
+    function presetDissolve() {
+      document.getElementById('tempRange').value = 60;
+      document.getElementById('waterRange').value = 100;
+      document.getElementById('soluteRange').value = 35;
+      document.getElementById('saltSelect').value = 'CuSO4';
+      updateLab();
+    }
+    function resetLab() {
+      document.getElementById('saltSelect').value = 'KNO3';
+      document.getElementById('tempRange').value = 25;
+      document.getElementById('waterRange').value = 100;
+      document.getElementById('soluteRange').value = 40;
+      updateLab();
+    }
+
+    // Problems
+    const problems = [
+      {
+        q: '5%-дық NaCl ерітіндісінің 200 г-ын дайындау үшін неше грамм тұз керек?',
+        answer: 10,
+        unit: 'г',
+        explain: 'm(зат)=w·m(ерітінді)=0.05×200=10 г'
+      },
+      {
+        q: '10%-дық CuSO₄ ерітіндісінің 150 г-ын дайындауға қанша грамм су қажет?',
+        answer: 135,
+        unit: 'г',
+        explain: 'Тұз 15 г, су 150−15=135 г'
+      },
+      {
+        q: '0.20 М NaCl ерітіндісінің 0.50 л көлемін дайындау үшін неше моль NaCl қажет?',
+        answer: 0.10,
+        unit: 'моль',
+        explain: 'n=C·V=0.20×0.50=0.10 моль'
+      },
+      {
+        q: '0.10 М CuSO₄ ерітіндісінің 0.20 л көлемін дайындау үшін неше моль CuSO₄ қажет?',
+        answer: 0.02,
+        unit: 'моль',
+        explain: 'n=0.10×0.20=0.02 моль'
+      },
+      {
+        q: '20%-дық ерітіндіде 50 г еріген зат бар. Ерітіндінің жалпы массасы қандай?',
+        answer: 250,
+        unit: 'г',
+        explain: 'm(ерітінді)=m(зат)/w=50/0.20=250 г'
+      },
+      {
+        q: '0.50 М ерітіндіден 0.30 л алынды. Ондағы зат мөлшері неше моль?',
+        answer: 0.15,
+        unit: 'моль',
+        explain: 'n=C·V=0.50×0.30=0.15 моль'
+      },
+      {
+        q: '12%-дық ерітінді дайындау үшін 25 г еріген зат алынды. Жалпы ерітінді массасы неше грамм?',
+        answer: 208.3,
+        unit: 'г',
+        tol: 0.2,
+        explain: 'm(ерітінді)=25/0.12≈208.3 г'
+      },
+      {
+        q: '0.25 М ерітіндінің 100 мл көлемінде қанша моль зат бар?',
+        answer: 0.025,
+        unit: 'моль',
+        explain: '100 мл = 0.100 л, n=0.25×0.100=0.025 моль'
+      }
+    ];
+
+    function renderProblems() {
+      const c = document.getElementById('problemsContainer');
+      c.innerHTML = '';
+      problems.forEach((p, i) => {
+        const box = document.createElement('div');
+        box.className = 'problem';
+        box.innerHTML = `
+          <h3>${i+1}. ${p.q}</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input id="probInput${i}" type="number" step="0.001" style="padding:10px 12px;border-radius:12px;border:1px solid #bfd0ec;min-width:180px;">
+            <span>${p.unit}</span>
+            <button class="btn" onclick="checkProblem(${i})">Тексеру</button>
+          </div>
+          <div id="probResult${i}" class="sub" style="margin-top:10px;"></div>
+        `;
+        c.appendChild(box);
+      });
+      document.getElementById('problemsSummary').textContent = 'Есептерді орындауды бастаңыз.';
+    }
+
+    function checkProblem(i) {
+      const p = problems[i];
+      const val = Number(document.getElementById('probInput'+i).value);
+      const tol = p.tol ?? 0.05;
+      const ok = Math.abs(val - p.answer) <= tol;
+      document.getElementById('probResult'+i).innerHTML = ok
+        ? `<span class="tag-ok">✅ Дұрыс.</span> ${p.explain}`
+        : `<span class="tag-bad">❌ Қате.</span> Дұрыс жауап: <strong>${p.answer}</strong> ${p.unit}. ${p.explain}`;
+      const solved = problems.filter((_,idx)=>document.getElementById('probResult'+idx).textContent.trim() !== '').length;
+      const correct = problems.filter((_,idx)=>document.getElementById('probResult'+idx).textContent.includes('✅')).length;
+      document.getElementById('problemsSummary').innerHTML = `<strong>Орындалғаны:</strong> ${solved} / ${problems.length}<br><strong>Дұрысы:</strong> ${correct} / ${problems.length}`;
+    }
+
+    // Match drag-drop
+    const matchPairs = [
+      ['Ерігіштік', '100 г еріткіште еритін заттың ең көп мөлшері'],
+      ['Қаныққан ерітінді', 'Еру шегіне жеткен ерітінді'],
+      ['Қанықпаған ерітінді', 'Тағы да зат еріте алатын ерітінді'],
+      ['Кристалдану', 'Еріген заттың қайта қатты күйге түсуі'],
+      ['Температураны арттыру', 'Көп қатты заттар үшін ерігіштікті көбейтеді']
+    ];
+
+    function shuffle(arr) {
+      return [...arr].sort(()=>Math.random()-0.5);
+    }
+
+    function renderMatch() {
+      const bank = document.getElementById('dragBank');
+      const areas = document.getElementById('dropAreas');
+      bank.innerHTML = '';
+      areas.innerHTML = '';
+      shuffle(matchPairs.map(p=>p[1])).forEach((text, i) => {
+        const item = document.createElement('div');
+        item.className = 'drag-item';
+        item.draggable = true;
+        item.id = 'dragItem' + i;
+        item.dataset.value = text;
+        item.textContent = text;
+        item.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', item.dataset.value);
+        });
+        bank.appendChild(item);
+      });
+
+      matchPairs.forEach((pair, i) => {
+        const box = document.createElement('div');
+        box.className = 'problem';
+        box.innerHTML = `<strong>${i+1}. ${pair[0]}</strong><div class="drop-zone" data-answer="${pair[1]}">Осында апарыңыз</div>`;
+        areas.appendChild(box);
+      });
+
+      document.querySelectorAll('.drop-zone').forEach(zone => {
+        zone.addEventListener('dragover', e => e.preventDefault());
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          const value = e.dataTransfer.getData('text/plain');
+          zone.textContent = value;
+          zone.dataset.chosen = value;
+        });
+      });
+      document.getElementById('matchSummary').textContent = 'Барлық терминдерді сәйкестендіріңіз.';
+    }
+
+    function checkMatch() {
+      let score = 0;
+      document.querySelectorAll('.drop-zone').forEach(zone => {
+        if (zone.dataset.chosen === zone.dataset.answer) {
+          score++;
+          zone.style.borderColor = '#16a34a';
+          zone.style.background = '#dcfce7';
+        } else {
+          zone.style.borderColor = '#dc2626';
+          zone.style.background = '#fee2e2';
+        }
+      });
+      document.getElementById('matchSummary').innerHTML = `<strong>Нәтиже:</strong> ${score} / ${matchPairs.length}`;
+    }
+
+    function resetMatch() {
+      renderMatch();
+    }
+
+    // Test
+    const testQuestions = [
+      {
+        q:'KNO₃ тұзының ерігіштігі температура артқанда күрт өседі. Бұл тәжірибеде қандай бақылау күтіледі?',
+        options:['Салқын суда көбірек ериді','Ыстық суда көбірек ериді','Температураға тәуелсіз','Тек қысымға тәуелді'],
+        correct:1, explain:'Калий нитраты үшін температура артқанда ерігіштік қатты өседі.'
+      },
+      {
+        q:'Қаныққан ыстық ерітіндіні баяу салқындатқанда не байқалуы мүмкін?',
+        options:['Еш өзгеріс жоқ','Газ бөлінеді','Кристалл түзіледі','Еріткіш жоғалады'],
+        correct:2, explain:'Салқындағанда ерігіштік азайып, артық зат кристалданады.'
+      },
+      {
+        q:'100 г суда 60°C-та 50 г CuSO₄ ерісе, 20°C-та 21 г ғана еритін болса, салқындатқанда қанша грамм кристалл бөлінеді?',
+        options:['21 г','29 г','50 г','71 г'],
+        correct:1, explain:'50−21=29 г'
+      },
+      {
+        q:'Қай тұжырым еру жылдамдығы мен ерігіштіктің айырмасын дұрыс сипаттайды?',
+        options:['Екеуі бір ұғым','Еру жылдамдығы уақытқа тәуелді, ерігіштік шекті мөлшерді көрсетеді','Ерігіштік тек газдарға тән','Еру жылдамдығы тек температурамен анықталады'],
+        correct:1, explain:'Еру жылдамдығы — процесс тездігі, ерігіштік — шекті мөлшер.'
+      },
+      {
+        q:'Егер ерітінді түбінде қатты зат қалса, бұл нені көрсетеді?',
+        options:['Ерітінді міндетті түрде қышқыл','Еріткіш буланды','Еру шегіне жеткен болуы мүмкін','Температура нөлге тең'],
+        correct:2, explain:'Артық қатты фаза қанығуды білдіреді.'
+      },
+      {
+        q:'NaCl үшін температура артқанда ерігіштік өзгерісі KNO₃-ке қарағанда қандай?',
+        options:['Әлдеқайда күшті','Әлдеқайда әлсіз','Бірдей','Мүлде жоқ'],
+        correct:1, explain:'Ас тұзының ерігіштігі температураға онша тәуелді емес.'
+      },
+      {
+        q:'Практикалық жұмыста ерітіндіні не үшін араластырады?',
+        options:['Еріткішті азайту үшін','Еріген затты тұндыру үшін','Біртекті жүйе алу және еруді жылдамдату үшін','Температураны төмендету үшін'],
+        correct:2, explain:'Араластыру диффузияны тездетіп, біртектілікті арттырады.'
+      },
+      {
+        q:'Егер 80°C-та дайындалған қаныққан ерітіндіні тез салқындатса, кейде біраз уақыт кристалл түзілмей тұрады. Бұл қандай күйге тән?',
+        options:['Қанықпаған','Аса қаныққан','Сұйылтылған','Газды ерітінді'],
+        correct:1, explain:'Аса қаныққан ерітінді уақытша тұрақсыз күйде болуы мүмкін.'
+      },
+      {
+        q:'Температураның қатты зат ерігіштігіне әсерін зерттеуде ең дұрыс салыстыру қалай жасалады?',
+        options:['Әр температурада әр түрлі су массасын алу','Бірдей су массасында температураны ғана өзгерту','Қысымды да міндетті өзгерту','Тек еріткіш түрін ауыстыру'],
+        correct:1, explain:'Тәуелсіз айнымалы тек температура болуы керек.'
+      },
+      {
+        q:'Практикалық қорытындының ең дұрысы қайсы?',
+        options:['Барлық заттар үшін ерігіштік температура артқанда кемиді','Қатты заттардың көбі үшін ерігіштік температура артқанда өседі, бірақ өзгеріс мөлшері затқа байланысты','Температура ерігіштікке әсер етпейді','Ерігіштік тек араластыруға тәуелді'],
+        correct:1, explain:'Бұл — негізгі ғылыми қорытынды.'
+      }
+    ];
+
+    function renderTest() {
+      const c = document.getElementById('testContainer');
+      c.innerHTML = '';
+      testQuestions.forEach((q, i) => {
+        const box = document.createElement('div');
+        box.className = 'test-q';
+        box.innerHTML = `
+          <h3>${i+1}. ${q.q}</h3>
+          ${q.options.map((opt, idx)=>`
+            <label class="option">
+              <input type="radio" name="tq${i}" value="${idx}" onchange="updateTestBar()">
+              ${opt}
+            </label>
+          `).join('')}
+          <div id="texp${i}" class="sub" style="display:none;margin-top:10px;"></div>
+        `;
+        c.appendChild(box);
+      });
+      document.getElementById('testSummary').textContent = 'Жауаптарды таңдаңыз.';
+      updateTestBar();
+    }
+
+    function updateTestBar() {
+      const answered = testQuestions.filter((_,i)=>document.querySelector(`input[name="tq${i}"]:checked`)).length;
+      document.getElementById('testBar').style.width = Math.round(answered / testQuestions.length * 100) + '%';
+    }
+
+    function gradeTest() {
+      let score = 0;
+      testQuestions.forEach((q, i) => {
+        const chosen = document.querySelector(`input[name="tq${i}"]:checked`);
+        const exp = document.getElementById('texp'+i);
+        exp.style.display = 'block';
+        if (chosen && Number(chosen.value) === q.correct) {
+          score++;
+          exp.innerHTML = `<span class="tag-ok">✅ Дұрыс.</span> ${q.explain}`;
+        } else {
+          exp.innerHTML = `<span class="tag-bad">❌ Қате.</span> Дұрыс жауап: <strong>${q.options[q.correct]}</strong>. ${q.explain}`;
+        }
+      });
+      let level = 'Қайталау керек';
+      if (score >= 9) level = 'Өте жоғары деңгей';
+      else if (score >= 7) level = 'Жақсы деңгей';
+      else if (score >= 5) level = 'Орташа деңгей';
+      document.getElementById('testSummary').innerHTML = `<strong>Нәтиже:</strong> ${score} / ${testQuestions.length}<br><strong>Бағалау:</strong> ${level}`;
+      updateTestBar();
+    }
+
+    showSlide(0);
+    updateLab();
+    renderProblems();
+    renderMatch();
+    renderTest();
+  </script>
+</body>
+</html>
